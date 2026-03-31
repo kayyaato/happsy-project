@@ -41,7 +41,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('searchInput');
     const reviewsSlider = document.getElementById('reviewsSlider');
     let activeDateStr = '';
-    let myPlansIds = JSON.parse(localStorage.getItem('happsy_plans')) || [];
+
+    // Инициализация локальных хранилищ, если они пусты
+    if (!localStorage.getItem('happsy_plans')) localStorage.setItem('happsy_plans', JSON.stringify([]));
+    if (!localStorage.getItem('happsy_event_count')) localStorage.setItem('happsy_event_count', '0');
+
+    let myPlansIds = JSON.parse(localStorage.getItem('happsy_plans'));
 
     const guestContainer = document.getElementById('guestContainer');
     const userContainer = document.getElementById('userContainer');
@@ -65,31 +70,40 @@ document.addEventListener('DOMContentLoaded', () => {
     function checkAuth() {
         const isAuth = localStorage.getItem('happsy_auth') === 'true';
         const isPremium = localStorage.getItem('happsy_premium') === 'true';
+        let userEventsCount = parseInt(localStorage.getItem('happsy_event_count')) || 0;
 
         if (isAuth) {
             guestContainer.style.display = 'none';
             userContainer.style.display = 'flex';
             addEventBtn.style.display = 'block';
 
+            // Если имени нет, не задаем "Андрей", а берем сохраненное
             const savedName = localStorage.getItem('happsy_name');
             if (savedName) {
                 document.getElementById('headerUserName').innerText = savedName;
+                document.getElementById('profileDisplayName').innerText = savedName;
                 document.getElementById('profileNameInput').value = savedName;
             }
 
-            const savedAvatar = localStorage.getItem('happsy_avatar');
-            if (savedAvatar) {
-                document.getElementById('headerAvatarImg').src = savedAvatar;
-                document.getElementById('profileAvatarPreview').src = savedAvatar;
-            }
+            // Ставим дефолт аватар со знаком вопроса, если нет сохраненного
+            const savedAvatar = localStorage.getItem('happsy_avatar') || "https://ui-avatars.com/api/?name=?&background=random&color=fff";
+            document.getElementById('headerAvatarImg').src = savedAvatar;
+            document.getElementById('profileAvatarPreview').src = savedAvatar;
+
+
+            document.getElementById('profileEventCount').innerText = userEventsCount;
 
             if (isPremium) {
                 userContainer.classList.add('is-premium');
+                profileModal.classList.add('is-premium');
+                document.getElementById('profileRoleBadge').innerText = 'Premium-пользователь';
                 document.getElementById('profilePremiumBtn').style.display = 'none';
                 document.getElementById('premiumMenuBtn').style.display = 'none';
             } else {
                 userContainer.classList.remove('is-premium');
-                document.getElementById('profilePremiumBtn').style.display = 'block';
+                profileModal.classList.remove('is-premium');
+                document.getElementById('profileRoleBadge').innerText = 'Пользователь';
+                document.getElementById('profilePremiumBtn').style.display = 'flex';
                 document.getElementById('premiumMenuBtn').style.display = 'flex';
             }
 
@@ -100,7 +114,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Авторизация
     document.getElementById('loginBtn').addEventListener('click', () => loginModal.style.display = 'flex');
     window.closeLoginModal = () => loginModal.style.display = 'none';
 
@@ -110,6 +123,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (user === 'admin' && pass === '1234') {
             localStorage.setItem('happsy_auth', 'true');
+            localStorage.setItem('happsy_name', 'Андрей'); // Для админа
+            localStorage.setItem('happsy_event_count', '0');
             closeLoginModal();
             checkAuth();
             showToast("Вы успешно вошли!");
@@ -123,7 +138,11 @@ document.addEventListener('DOMContentLoaded', () => {
         registerModal.style.display = 'flex';
     };
     window.closeRegisterModal = () => registerModal.style.display = 'none';
-    window.backToLogin = () => { closeRegisterModal(); loginModal.style.display = 'flex'; };
+
+    window.backToLogin = () => {
+        closeRegisterModal();
+        loginModal.style.display = 'flex';
+    };
 
     window.submitRegister = () => {
         const name = document.getElementById('regName').value.trim();
@@ -131,6 +150,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         localStorage.setItem('happsy_auth', 'true');
         localStorage.setItem('happsy_name', name);
+        localStorage.setItem('happsy_event_count', '0');
+        // Очищаем аватарку, чтобы при регистрации ставился знак вопроса
+        localStorage.removeItem('happsy_avatar');
+
         closeRegisterModal();
         checkAuth();
         showToast("Аккаунт успешно создан!");
@@ -139,12 +162,14 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('logoutBtn').addEventListener('click', () => {
         localStorage.removeItem('happsy_auth');
         localStorage.removeItem('happsy_premium');
+        localStorage.removeItem('happsy_event_count');
+        localStorage.removeItem('happsy_name');
+        localStorage.removeItem('happsy_avatar');
         userDropdown.style.display = 'none';
         checkAuth();
         showToast("Вы вышли из аккаунта");
     });
 
-    // Профиль
     document.getElementById('profileMenuBtn').addEventListener('click', () => {
         profileModal.style.display = 'flex';
     });
@@ -168,13 +193,13 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('happsy_avatar', currentAvatarSrc);
 
         document.getElementById('headerUserName').innerText = newName;
+        document.getElementById('profileDisplayName').innerText = newName;
         document.getElementById('headerAvatarImg').src = currentAvatarSrc;
 
         showToast("Данные профиля обновлены");
         closeProfileModal();
     };
 
-    // Premium
     window.openPremiumModal = () => {
         closeProfileModal();
         premiumModal.style.display = 'flex';
@@ -190,7 +215,6 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast("👑 Premium успешно активирован!");
     };
 
-    // Мои Планы
     document.getElementById('myPlansMenuBtn').addEventListener('click', () => {
         renderPlans();
         plansModal.style.display = 'flex';
@@ -289,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.scrollReviews = (dir) => {
         clearInterval(reviewAutoScroll);
         reviewsSlider.scrollBy({ left: 380 * dir, behavior: 'smooth' });
-        startReviewScroll(); // Возобновляем автоскролл после ручного
+        startReviewScroll();
     };
 
     function updateView() {
@@ -327,7 +351,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const days = ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'];
         const today = new Date();
 
-        for (let i = 0; i < 12; i++) { // Уменьшено до 12 дней
+        for (let i = 0; i < 12; i++) {
             const date = new Date();
             date.setDate(today.getDate() + i);
             const dateStr = getLocalISODate(date);
@@ -396,7 +420,23 @@ document.addEventListener('DOMContentLoaded', () => {
         createModal.style.display = 'flex';
     });
 
-    window.closeCreateModal = () => createModal.style.display = 'none';
+    // Функция очистки формы создания ивента
+    function resetCreateForm() {
+        document.getElementById('newEventTitle').value = '';
+        document.getElementById('newEventDesc').value = '';
+        document.getElementById('newEventDate').value = '';
+        document.getElementById('newEventAlways').checked = false;
+        document.getElementById('newEventDate').disabled = false;
+        document.getElementById('newEventImg').value = '';
+
+        document.getElementById('eventUploadArea').style.backgroundImage = 'none';
+        document.getElementById('uploadPlaceholder').style.display = 'flex';
+    }
+
+    window.closeCreateModal = () => {
+        createModal.style.display = 'none';
+        resetCreateForm();
+    };
 
     const alwaysCheckbox = document.getElementById('newEventAlways');
     const dateInput = document.getElementById('newEventDate');
@@ -404,6 +444,18 @@ document.addEventListener('DOMContentLoaded', () => {
         dateInput.disabled = e.target.checked;
         if (e.target.checked) dateInput.value = '';
     });
+
+    window.updateEventImagePreview = (input) => {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const area = document.getElementById('eventUploadArea');
+                area.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url(${e.target.result})`;
+                document.getElementById('uploadPlaceholder').style.display = 'none';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    };
 
     window.submitNewEvent = () => {
         const title = document.getElementById('newEventTitle').value.trim();
@@ -441,7 +493,7 @@ document.addEventListener('DOMContentLoaded', () => {
             desc: desc,
             isAlways: isAlways,
             targetDate: eventTargetDate,
-            isVip: isPremium // Если юзер премиум - его посты сразу VIP
+            isVip: isPremium
         };
 
         events.unshift(newEvent);
@@ -449,16 +501,14 @@ document.addEventListener('DOMContentLoaded', () => {
         let count = parseInt(localStorage.getItem('happsy_event_count')) || 0;
         localStorage.setItem('happsy_event_count', count + 1);
 
-        updateView();
-        closeCreateModal();
-        showToast("Твое мероприятие успешно опубликовано!");
+        document.getElementById('profileEventCount').innerText = count + 1;
 
-        document.getElementById('newEventTitle').value = '';
-        document.getElementById('newEventDesc').value = '';
-        dateInput.value = '';
-        alwaysCheckbox.checked = false;
-        dateInput.disabled = false;
-        imgInput.value = '';
+        updateView();
+
+        createModal.style.display = 'none';
+        resetCreateForm();
+
+        showToast("Твое мероприятие успешно опубликовано!");
     };
 
     function showToast(msg, isError = false) {
