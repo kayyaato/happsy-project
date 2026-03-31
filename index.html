@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happsy — Афиша мероприятий Луганска</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="ambient-bg ambient-1"></div>
+    <div class="ambient-bg ambient-2"></div>
+
+    <header class="header">
+        <div class="logo" onclick="window.location.reload()">
+            <span class="logo-icon">H</span>
+            <span class="logo-text">Happsy</span>
+        </div>
+
+        <div class="header-right">
+            <button id="addEventBtn" class="btn-add-event" style="display: none;">Разместить объявление</button>
+            <div class="location">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px; opacity:0.7;">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                г. Луганск
+            </div>
+
+            <div id="guestContainer">
+                <button id="loginBtn" class="btn-login">Войти</button>
+            </div>
+
+            <div class="user-container" id="userContainer" style="display: none;">
+                <div class="user-profile" id="userProfileBtn">
+                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&fit=crop" alt="User"
+                        class="header-avatar" id="headerAvatarImg">
+                    <span id="headerUserName" class="header-user-name">Андрей</span>
+                </div>
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-item" id="profileMenuBtn">Мой профиль</div>
+                    <div class="dropdown-item" id="myPlansMenuBtn">📅 Мои планы</div>
+                    <div class="dropdown-item premium-dropdown-item" id="premiumMenuBtn">👑 Premium</div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item exit" id="logoutBtn">Выйти</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero-section">
+        <div class="search-wrapper">
+            <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchInput" class="search-input" placeholder="Куда сходить? (например, Рок)...">
+        </div>
+
+        <div class="calendar-container">
+            <div class="date-slider" id="dateSlider"></div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <section class="content">
+        <div class="event-grid" id="eventGrid"></div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <section class="reviews-section">
+        <div class="reviews-header-container">
+            <h2 class="reviews-title">Впечатления пользователей</h2>
+            <div class="slider-arrows">
+                <button class="slider-arrow" onclick="scrollReviews(-1)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 18l-6-6 6-6" />
+                    </svg>
+                </button>
+                <button class="slider-arrow" onclick="scrollReviews(1)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 18l6-6-6-6" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div class="reviews-slider-container">
+            <div class="reviews-slider" id="reviewsSlider"></div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-logo">
+                <span class="logo-icon footer-icon">H</span> <span class="logo-text">Happsy</span>
+            </div>
+            <p class="footer-tagline">Твой компас по мероприятиям Луганска.</p>
+            <p class="footer-desc">
+                Мы создали Happsy, чтобы каждый твой выходной был наполнен драйвом и яркими эмоциями.
+                Открывай для себя скрытые локации, знакомься с новыми людьми и будь в ритме своего города.
+                Идеальный вечер начинается с одного клика.
+            </p>
+            <div class="footer-links">
+                <a href="#">Пользовательское соглашение</a>
+                <a href="#">Политика конфиденциальности</a>
+                <a href="#">Контакты для партнеров</a>
+            </div>
+            <div class="footer-bottom">
+                <small>© 2026 Happsy. Все права защищены.</small>
+            </div>
+        </div>
+    </footer>
+
+    <div id="loginModal" class="modal">
+        <div class="modal-overlay" onclick="closeLoginModal()"></div>
+        <div class="modal-content glass-modal" style="max-width: 350px;">
+            <span class="close-modal" onclick="closeLoginModal()">×</span>
+            <h2 class="modal-title">Вход</h2>
+            <p class="modal-subtitle">Для проверки: admin / 1234</p>
+            <div class="form-group"><input type="text" id="loginUsername" placeholder="Логин" class="form-input"></div>
+            <div class="form-group"><input type="password" id="loginPassword" placeholder="Пароль" class="form-input">
+            </div>
+            <button class="btn-primary" onclick="submitLogin()">Войти в аккаунт</button>
+            <p class="modal-footer-text">Нет аккаунта? <span class="text-link"
+                    onclick="openRegisterModal()">Зарегистрироваться</span></p>
+        </div>
+    </div>
+
+    <div id="registerModal" class="modal">
+        <div class="modal-overlay" onclick="closeRegisterModal()"></div>
+        <div class="modal-content glass-modal" style="max-width: 350px;">
+            <span class="close-modal" onclick="closeRegisterModal()">×</span>
+            <h2 class="modal-title">Регистрация</h2>
+            <div class="form-group"><input type="text" id="regName" placeholder="Ваше имя" class="form-input"></div>
+            <div class="form-group"><input type="email" id="regEmail" placeholder="E-mail" class="form-input"></div>
+            <div class="form-group"><input type="password" id="regPassword" placeholder="Придумайте пароль"
+                    class="form-input"></div>
+            <button class="btn-primary" onclick="submitRegister()">Создать аккаунт</button>
+            <p class="modal-footer-text">Уже есть аккаунт? <span class="text-link" onclick="backToLogin()">Войти</span>
+            </p>
+        </div>
+    </div>
+
+    <div id="profileModal" class="modal">
+        <div class="modal-overlay" onclick="closeProfileModal()"></div>
+        <div class="modal-content glass-modal" style="max-width: 450px;">
+            <span class="close-modal" onclick="closeProfileModal()">×</span>
+            <h2 style="margin-top: 0; text-align: center; margin-bottom: 25px;">Мой профиль</h2>
+            <div class="profile-layout">
+                <div class="profile-avatar-wrapper">
+                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&fit=crop" alt="Аватар"
+                        id="profileAvatarPreview">
+                    <label class="avatar-upload-btn">
+                        <input type="file" id="profileAvatarInput" accept="image/*" style="display: none;"
+                            onchange="updateAvatarPreview(this)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 20h9"></path>
+                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                        </svg>
+                    </label>
+                </div>
+                <div class="profile-info">
+                    <div class="form-group">
+                        <label class="input-label">Ваше имя</label>
+                        <input type="text" id="profileNameInput" value="Андрей" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="input-label">Телефон</label>
+                        <input type="text" id="profilePhoneInput" value="+7 (999) 000-00-00" class="form-input">
+                    </div>
+                    <button class="btn-primary btn-save-profile" onclick="saveProfile()">Сохранить данные</button>
+                </div>
+            </div>
+            <button class="btn-premium" onclick="openPremiumModal()" id="profilePremiumBtn">👑 Купить Premium</button>
+        </div>
+    </div>
+
+    <div id="plansModal" class="modal">
+        <div class="modal-overlay" onclick="closePlansModal()"></div>
+        <div class="modal-content glass-modal" style="max-width: 600px; width: 95%;">
+            <span class="close-modal" onclick="closePlansModal()">×</span>
+            <h2 class="modal-title" style="margin-bottom: 25px;">Мои планы</h2>
+            <div id="plansGrid" class="plans-grid"></div>
+        </div>
+    </div>
+
+    <div id="premiumModal" class="modal premium-layer">
+        <div class="modal-overlay" onclick="closePremiumModal()"></div>
+        <div class="modal-content glass-modal premium-box">
+            <span class="close-modal" onclick="closePremiumModal()">×</span>
+            <h2 class="premium-title">Happsy Premium</h2>
+            <p class="premium-subtitle">Стань VIP пользователем сервиса</p>
+            <ul class="premium-benefits">
+                <li>🚫 <span>Отключение всей рекламы на сайте</span></li>
+                <li>♾️ <span>Размещение неограниченного количества объявлений</span></li>
+                <li>✨ <span>Специальное золотое выделение ваших карточек</span></li>
+            </ul>
+            <div class="premium-price">Цена — 399 ₽ / месяц</div>
+            <button class="btn-premium-action" onclick="buyPremium()">Оформить подписку</button>
+        </div>
+    </div>
+
+    <div id="eventModal" class="modal">
+        <div class="modal-overlay" onclick="closeModal()"></div>
+        <div class="modal-content glass-modal">
+            <span class="close-modal" onclick="closeModal()">×</span>
+            <div id="modalDetails"></div>
+        </div>
+    </div>
+
+    <div id="createEventModal" class="modal">
+        <div class="modal-overlay" onclick="closeCreateModal()"></div>
+        <div class="modal-content glass-modal">
+            <span class="close-modal" onclick="closeCreateModal()">×</span>
+            <h2 class="modal-title" style="margin-bottom: 25px;">Новое мероприятие</h2>
+            <div class="form-group"><input type="text" id="newEventTitle" placeholder="Название мероприятия"
+                    class="form-input"></div>
+            <div class="form-group"><textarea id="newEventDesc" placeholder="Описание" class="form-input"
+                    rows="3"></textarea></div>
+            <div class="form-group row-group">
+                <input type="datetime-local" id="newEventDate" class="form-input">
+                <label class="checkbox-label"><input type="checkbox" id="newEventAlways"> <b>Всегда</b></label>
+            </div>
+            <div class="form-group">
+                <label class="input-label">Обложка (фото):</label>
+                <input type="file" id="newEventImg" accept="image/*" class="form-input file-input">
+            </div>
+            <button class="btn-primary" onclick="submitNewEvent()">Разместить</button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Успешно!</div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
